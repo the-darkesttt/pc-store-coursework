@@ -1,0 +1,112 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model customer {
+    customer_id   Int              @id @default(autoincrement())
+    full_name     String           @db.VarChar(120)
+    email         String           @unique @db.VarChar(255)
+    registered_at DateTime         @default(now()) @db.Timestamptz(6)
+    orders        customer_order[]
+    reviews       review[]
+}
+
+model category {
+    category_id Int                @id @default(autoincrement())
+    name        String             @unique @db.VarChar(100)
+    description String?
+    products    product_category[]
+}
+
+model product {
+    product_id     Int                @id @default(autoincrement())
+    sku            String             @unique @db.VarChar(40)
+    name           String             @db.VarChar(180)
+    description    String?
+    current_price  Decimal            @db.Decimal(10, 2)
+    stock_quantity Int                @default(0)
+    created_at     DateTime           @default(now()) @db.Timestamptz(6)
+    updated_at     DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+    deleted_at     DateTime?          @db.Timestamptz(6)
+    categories     product_category[]
+    order_items    order_item[]
+    reviews        review[]
+}
+
+model product_category {
+    product_id  Int
+    category_id Int
+    product     product  @relation(fields: [product_id], references: [product_id], onDelete: Cascade)
+    category    category @relation(fields: [category_id], references: [category_id], onDelete: Cascade)
+
+    @@id([product_id, category_id])
+    @@index([category_id])
+}
+
+model customer_order {
+    order_id         Int          @id @default(autoincrement())
+    customer_id      Int
+    status           String       @default("new") @db.VarChar(20)
+    delivery_address String       @db.VarChar(255)
+    delivery_city    String       @db.VarChar(100)
+    ordered_at       DateTime     @default(now()) @db.Timestamptz(6)
+    updated_at       DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+    customer         customer     @relation(fields: [customer_id], references: [customer_id], onDelete: Restrict)
+    items            order_item[]
+    payment          payment?
+    shipment         shipment?
+
+    @@index([customer_id])
+    @@index([status, ordered_at])
+}
+
+model order_item {
+    order_id   Int
+    product_id Int
+    quantity   Int
+    unit_price Decimal        @db.Decimal(10, 2)
+    order      customer_order @relation(fields: [order_id], references: [order_id], onDelete: Cascade)
+    product    product        @relation(fields: [product_id], references: [product_id], onDelete: Restrict)
+
+    @@id([order_id, product_id])
+    @@index([product_id])
+}
+
+model payment {
+    payment_id Int            @id @default(autoincrement())
+    order_id   Int            @unique
+    amount     Decimal        @db.Decimal(10, 2)
+    method     String         @db.VarChar(30)
+    status     String         @db.VarChar(20)
+    paid_at    DateTime?      @db.Timestamptz(6)
+    order      customer_order @relation(fields: [order_id], references: [order_id], onDelete: Restrict)
+}
+
+model shipment {
+    shipment_id     Int            @id @default(autoincrement())
+    order_id        Int            @unique
+    carrier         String         @db.VarChar(100)
+    tracking_number String?        @unique @db.VarChar(100)
+    status          String         @db.VarChar(20)
+    shipped_at      DateTime?      @db.Timestamptz(6)
+    delivered_at    DateTime?      @db.Timestamptz(6)
+    order           customer_order @relation(fields: [order_id], references: [order_id], onDelete: Restrict)
+}
+
+model review {
+    review_id   Int      @id @default(autoincrement())
+    product_id  Int
+    customer_id Int
+    rating      Int
+    review_text String?
+    created_at  DateTime @default(now()) @db.Timestamptz(6)
+    product     product  @relation(fields: [product_id], references: [product_id], onDelete: Restrict)
+    customer    customer @relation(fields: [customer_id], references: [customer_id], onDelete: Restrict)
+
+    @@unique([product_id, customer_id])
+}
