@@ -23,3 +23,9 @@ export async function findByCategory({ categoryId, sort, skip, take }) {
 
     return { items, total };
 }
+
+export function findActiveByIds(productIds, db = prisma) {
+    return db.product.findMany({
+        where: { product_id: { in: productIds }, deleted_at: null },
+    });
+}

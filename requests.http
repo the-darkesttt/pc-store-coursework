@@ -1,0 +1,74 @@
+### Каталог: відеокарти, від найдорожчої
+GET http://localhost:3000/products?categoryId=2&sort=desc
+
+### 1. Успішне замовлення
+POST http://localhost:3000/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "deliveryAddress": "вул. Хрещатик, 10",
+  "deliveryCity": "Київ",
+  "items": [
+    { "productId": 1, "quantity": 1 },
+    { "productId": 4, "quantity": 2 }
+  ]
+}
+
+### 2. Недостатньо товару на складі (RTX 4070 Super, на складі 5)
+POST http://localhost:3000/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "deliveryAddress": "вул. Хрещатик, 10",
+  "deliveryCity": "Київ",
+  "items": [{ "productId": 5, "quantity": 10 }]
+}
+
+### 3. Видалений товар (GTX 1660 Super)
+POST http://localhost:3000/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "deliveryAddress": "вул. Хрещатик, 10",
+  "deliveryCity": "Київ",
+  "items": [{ "productId": 7, "quantity": 1 }]
+}
+
+### 4. Неіснуючий клієнт
+POST http://localhost:3000/orders
+Content-Type: application/json
+
+{
+  "customerId": 999,
+  "deliveryAddress": "вул. Хрещатик, 10",
+  "deliveryCity": "Київ",
+  "items": [{ "productId": 1, "quantity": 1 }]
+}
+
+### 5. Порожній список товарів
+POST http://localhost:3000/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "deliveryAddress": "вул. Хрещатик, 10",
+  "deliveryCity": "Київ",
+  "items": []
+}
+
+### 6. Один товар двічі, порушення UNIQUE, перевірка ROLLBACK
+POST http://localhost:3000/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "deliveryAddress": "вул. Хрещатик, 10",
+  "deliveryCity": "Київ",
+  "items": [
+    { "productId": 1, "quantity": 1 },
+    { "productId": 1, "quantity": 1 }
+  ]
+}
