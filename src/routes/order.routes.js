@@ -8,4 +8,9 @@ router.post("/", async (req, res) => {
     res.status(201).json(order);
 });
 
+router.post("/:id/pay", async (req, res) => {
+    const order = await orderService.payOrder(req.params.id, req.body);
+    res.json(order);
+});
+
 export default router;

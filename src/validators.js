@@ -50,3 +50,18 @@ export function validateCreateOrder(body) {
 
     return { customerId, deliveryAddress, deliveryCity, items };
 }
+
+export const PAYMENT_METHODS = ["card", "cash", "bank_transfer"];
+
+export function validatePayment(orderIdParam, body) {
+    const orderId = toPositiveInt(orderIdParam, "id замовлення");
+
+    const method = body?.method;
+    if (!PAYMENT_METHODS.includes(method)) {
+        throw new ValidationError(
+            `method має бути одним із: ${PAYMENT_METHODS.join(", ")}`,
+        );
+    }
+
+    return { orderId, method };
+}

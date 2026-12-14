@@ -3,8 +3,9 @@ import * as customerRepository from "../repositories/customer.repository.js";
 import * as productRepository from "../repositories/product.repository.js";
 import * as orderRepository from "../repositories/order.repository.js";
 import { ConflictError, NotFoundError } from "../errors.js";
-import { validateCreateOrder } from "../validators.js";
+import { validateCreateOrder, validatePayment } from "../validators.js";
 import { calculateTotal } from "../calculations.js";
+import * as paymentRepository from "../repositories/payment.repository.js";
 
 export async function createOrder(body) {
     const data = validateCreateOrder(body);
@@ -42,5 +43,59 @@ export async function createOrder(body) {
             tx,
         );
         return { ...order, total: calculateTotal(order.items) };
+    });
+}
+
+export async function payOrder(orderIdParam, body) {
+    const { orderId, method } = validatePayment(orderIdParam, body);
+
+    return prisma.$transaction(async (tx) => {
+        const order = await orderRepository.lockById(orderId, tx);
+        if (!order) {
+            throw new NotFoundError(`Замовлення ${orderId} не знайдено`);
+        }
+        if (order.status !== "new") {
+            throw new ConflictError(
+                `Замовлення ${orderId} не можна оплатити: поточний статус "${order.status}"`,
+            );
+        }
+
+        const items = await orderRepository.findItems(orderId, tx);
+        const products = await productRepository.lockByIds(
+            items.map((item) => item.product_id),
+            tx,
+        );
+
+        for (const item of items) {
+            const product = products.find(
+                (p) => p.product_id === item.product_id,
+            );
+            if (product.deleted_at) {
+                throw new ConflictError(
+                    `Товар "${product.name}" більше не продається`,
+                );
+            }
+            if (product.stock_quantity < item.quantity) {
+                throw new ConflictError(
+                    `Недостатньо товару "${product.name}": на складі ${product.stock_quantity}, потрібно ${item.quantity}`,
+                );
+            }
+        }
+
+        for (const item of items) {
+            await productRepository.decreaseStock(
+                item.product_id,
+                item.quantity,
+                tx,
+            );
+        }
+
+        await paymentRepository.create(
+            { orderId, amount: calculateTotal(items), method },
+            tx,
+        );
+
+        const paidOrder = await orderRepository.markAsPaid(orderId, tx);
+        return { ...paidOrder, total: calculateTotal(paidOrder.items) };
     });
 }

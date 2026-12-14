@@ -72,3 +72,33 @@ Content-Type: application/json
     { "productId": 1, "quantity": 1 }
   ]
 }
+
+### 7. Оплата замовлення №5 (статус new)
+POST http://localhost:3000/orders/5/pay
+Content-Type: application/json
+
+{ "method": "card" }
+
+### 8. Повторна оплата того ж замовлення
+POST http://localhost:3000/orders/5/pay
+Content-Type: application/json
+
+{ "method": "card" }
+
+### 9. Оплата скасованого замовлення №6
+POST http://localhost:3000/orders/6/pay
+Content-Type: application/json
+
+{ "method": "cash" }
+
+### 10. Невідомий спосіб оплати
+POST http://localhost:3000/orders/11/pay
+Content-Type: application/json
+
+{ "method": "bitcoin" }
+
+### 11. Неіснуюче замовлення
+POST http://localhost:3000/orders/999/pay
+Content-Type: application/json
+
+{ "method": "card" }

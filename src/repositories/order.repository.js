@@ -24,3 +24,29 @@ export function createWithItems(
         },
     });
 }
+
+export async function lockById(orderId, db = prisma) {
+    const rows = await db.$queryRaw`
+        SELECT order_id, status
+        FROM customer_order
+        WHERE order_id = ${orderId}
+        FOR UPDATE`;
+    return rows[0] ?? null;
+}
+
+export function findItems(orderId, db = prisma) {
+    return db.order_item.findMany({ where: { order_id: orderId } });
+}
+
+export function markAsPaid(orderId, db = prisma) {
+    return db.customer_order.update({
+        where: { order_id: orderId },
+        data: { status: "paid" },
+        include: {
+            items: {
+                include: { product: { select: { name: true, sku: true } } },
+            },
+            payment: true,
+        },
+    });
+}
