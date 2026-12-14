@@ -1,6 +1,6 @@
 import * as productRepository from "../repositories/product.repository.js";
 import * as categoryRepository from "../repositories/category.repository.js";
-import { NotFoundError, ValidationError } from "../errors.js";
+import { ConflictError, NotFoundError, ValidationError } from "../errors.js";
 import { toPositiveInt } from "../validators.js";
 
 export async function getCatalog(query) {
@@ -27,4 +27,18 @@ export async function getCatalog(query) {
     });
 
     return { category: category.name, page, limit, total, items };
+}
+
+export async function deleteProduct(productIdParam) {
+    const productId = toPositiveInt(productIdParam, "id товару");
+
+    const product = await productRepository.findById(productId);
+    if (!product) {
+        throw new NotFoundError(`Товар ${productId} не знайдено`);
+    }
+    if (product.deleted_at) {
+        throw new ConflictError(`Товар "${product.name}" уже видалено`);
+    }
+
+    return productRepository.softDelete(productId);
 }

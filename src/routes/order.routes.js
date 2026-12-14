@@ -13,4 +13,9 @@ router.post("/:id/pay", async (req, res) => {
     res.json(order);
 });
 
+router.delete("/:id", async (req, res) => {
+    const result = await orderService.deleteOrder(req.params.id);
+    res.json(result);
+});
+
 export default router;

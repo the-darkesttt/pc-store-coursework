@@ -8,4 +8,9 @@ router.get("/", async (req, res) => {
     res.json(result);
 });
 
+router.delete("/:id", async (req, res) => {
+    const product = await productService.deleteProduct(req.params.id);
+    res.json(product);
+});
+
 export default router;

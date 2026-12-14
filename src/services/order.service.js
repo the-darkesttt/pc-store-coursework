@@ -3,9 +3,15 @@ import * as customerRepository from "../repositories/customer.repository.js";
 import * as productRepository from "../repositories/product.repository.js";
 import * as orderRepository from "../repositories/order.repository.js";
 import { ConflictError, NotFoundError } from "../errors.js";
-import { validateCreateOrder, validatePayment } from "../validators.js";
+import {
+    validateCreateOrder,
+    validatePayment,
+    toPositiveInt,
+} from "../validators.js";
 import { calculateTotal } from "../calculations.js";
 import * as paymentRepository from "../repositories/payment.repository.js";
+
+const DELETABLE_STATUSES = ["new", "cancelled"];
 
 export async function createOrder(body) {
     const data = validateCreateOrder(body);
@@ -97,5 +103,26 @@ export async function payOrder(orderIdParam, body) {
 
         const paidOrder = await orderRepository.markAsPaid(orderId, tx);
         return { ...paidOrder, total: calculateTotal(paidOrder.items) };
+    });
+}
+
+export async function deleteOrder(orderIdParam) {
+    const orderId = toPositiveInt(orderIdParam, "id замовлення");
+
+    return prisma.$transaction(async (tx) => {
+        const order = await orderRepository.lockById(orderId, tx);
+        if (!order) {
+            throw new NotFoundError(`Замовлення ${orderId} не знайдено`);
+        }
+        if (!DELETABLE_STATUSES.includes(order.status)) {
+            throw new ConflictError(
+                `Замовлення ${orderId} має статус "${order.status}" і не може бути видалене: воно є частиною історії продажів`,
+            );
+        }
+
+        const items = await orderRepository.findItems(orderId, tx);
+        await orderRepository.deleteById(orderId, tx);
+
+        return { order_id: orderId, deleted_items: items.length };
     });
 }

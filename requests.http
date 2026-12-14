@@ -102,3 +102,21 @@ POST http://localhost:3000/orders/999/pay
 Content-Type: application/json
 
 { "method": "card" }
+
+### 12. Видалення неоплаченого замовлення №11
+DELETE http://localhost:3000/orders/11
+
+### 13. Видалення оплаченого замовлення №4
+DELETE http://localhost:3000/orders/4
+
+### 14. Повторне видалення замовлення №11
+DELETE http://localhost:3000/orders/11
+
+### 15. М'яке видалення товару №17 (Corsair 4000D Airflow)
+DELETE http://localhost:3000/products/17
+
+### 16. Каталог корпусів після видалення
+GET http://localhost:3000/products?categoryId=7
+
+### 17. Повторне видалення товару №17
+DELETE http://localhost:3000/products/17

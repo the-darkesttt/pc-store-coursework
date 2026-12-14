@@ -50,3 +50,7 @@ export function markAsPaid(orderId, db = prisma) {
         },
     });
 }
+
+export function deleteById(orderId, db = prisma) {
+    return db.customer_order.delete({ where: { order_id: orderId } });
+}

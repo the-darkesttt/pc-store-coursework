@@ -46,3 +46,21 @@ export function decreaseStock(productId, quantity, db = prisma) {
         data: { stock_quantity: { decrement: quantity } },
     });
 }
+
+export function findById(productId, db = prisma) {
+    return db.product.findUnique({ where: { product_id: productId } });
+}
+
+export function softDelete(productId, db = prisma) {
+    return db.product.update({
+        where: { product_id: productId },
+        data: { deleted_at: new Date() },
+        select: {
+            product_id: true,
+            sku: true,
+            name: true,
+            deleted_at: true,
+            updated_at: true,
+        },
+    });
+}
