@@ -8,9 +8,11 @@ export async function getCatalog(query) {
     if (!categoryId) throw new ValidationError("Потрібно вказати categoryId");
 
     const page = toPositiveInt(query.page, "page", 1);
+    // не більше 50 товарів на сторінку
     const limit = Math.min(toPositiveInt(query.limit, "limit", 10), 50);
 
     const sort = query.sort ?? "asc";
+    // sort перевіряється за списком дозволених значень
     if (!["asc", "desc"].includes(sort)) {
         throw new ValidationError("sort може бути тільки asc або desc");
     }
@@ -22,6 +24,7 @@ export async function getCatalog(query) {
     const { items, total } = await productRepository.findByCategory({
         categoryId,
         sort,
+        // скільки рядків пропустити, щоб потрапити на потрібну сторінку
         skip: (page - 1) * limit,
         take: limit,
     });
@@ -32,6 +35,7 @@ export async function getCatalog(query) {
 export async function deleteProduct(productIdParam) {
     const productId = toPositiveInt(productIdParam, "id товару");
 
+    // шукаємо товар разом з видаленими, щоб повернути зрозумілу помилку
     const product = await productRepository.findById(productId);
     if (!product) {
         throw new NotFoundError(`Товар ${productId} не знайдено`);

@@ -6,6 +6,7 @@ export function create({ orderId, amount, method }, db = prisma) {
             order_id: orderId,
             amount,
             method,
+            // справжньої платіжної системи немає, тому оплата одразу успішна
             status: "completed",
             paid_at: new Date(),
         },

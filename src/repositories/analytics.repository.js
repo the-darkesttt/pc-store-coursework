@@ -1,8 +1,14 @@
 import prisma from "../db.js";
 import { Prisma } from "@prisma/client";
 
+// продажем вважаються лише оплачені замовлення
 export const SOLD_STATUSES = ["paid", "shipped", "delivered"];
 
+// виручка кожної категорії по місяцях
+// date_trunc обрізає дату до початку місяця, щоб усі замовлення місяця потрапили в одну групу
+// count distinct рахує різні замовлення, бо після join одне замовлення повторюється для кожної позиції
+// having відкидає групи, у яких виручка менша за minRevenue
+// ::int потрібен, бо bigint з бази не перетворюється на json
 export function categoryRevenueByMonth(minRevenue) {
     return prisma.$queryRaw`
         SELECT
@@ -21,6 +27,10 @@ export function categoryRevenueByMonth(minRevenue) {
         ORDER BY month DESC, revenue DESC`;
 }
 
+// топ товарів у кожній категорії за виручкою
+// row_number нумерує товари окремо в кожній категорії завдяки partition by
+// за номером можна фільтрувати лише у зовнішньому запиті, тому він рахується в cte product_sales
+// product_id у сортуванні робить порядок передбачуваним, якщо виручка однакова
 export function topProductsByCategory(limit) {
     return prisma.$queryRaw`
         WITH product_sales AS (

@@ -8,6 +8,7 @@ router.get("/", async (req, res) => {
     res.json(result);
 });
 
+// для клієнта товар видаляється, але всередині це м'яке видалення
 router.delete("/:id", async (req, res) => {
     const product = await productService.deleteProduct(req.params.id);
     res.json(product);

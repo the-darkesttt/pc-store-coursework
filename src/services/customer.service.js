@@ -10,6 +10,7 @@ export async function getCustomerOrders(customerIdParam, query) {
     const page = toPositiveInt(query.page, "page", 1);
     const limit = Math.min(toPositiveInt(query.limit, "limit", 10), 50);
 
+    // статус необов'язковий, перевіряємо його лише якщо передали
     const status = query.status;
     if (status !== undefined && !ORDER_STATUSES.includes(status)) {
         throw new ValidationError(
@@ -17,6 +18,7 @@ export async function getCustomerOrders(customerIdParam, query) {
         );
     }
 
+    // без цієї перевірки для неіснуючого клієнта повернувся б просто порожній список
     const customer = await customerRepository.findById(customerId);
     if (!customer) {
         throw new NotFoundError(`Клієнта ${customerId} не знайдено`);

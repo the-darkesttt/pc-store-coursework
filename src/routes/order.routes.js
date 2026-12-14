@@ -8,6 +8,7 @@ router.post("/", async (req, res) => {
     res.status(201).json(order);
 });
 
+// :id з адреси потрапляє в req.params.id як рядок
 router.post("/:id/pay", async (req, res) => {
     const order = await orderService.payOrder(req.params.id, req.body);
     res.json(order);

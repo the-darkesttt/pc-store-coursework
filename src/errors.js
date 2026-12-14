@@ -1,3 +1,5 @@
+// власні помилки, кожна знає свій http статус
+
 export class AppError extends Error {
     constructor(message, status) {
         super(message);
