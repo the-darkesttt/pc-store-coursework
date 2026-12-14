@@ -54,3 +54,27 @@ export function markAsPaid(orderId, db = prisma) {
 export function deleteById(orderId, db = prisma) {
     return db.customer_order.delete({ where: { order_id: orderId } });
 }
+
+export async function findByCustomer({ customerId, status, skip, take }) {
+    const where = status
+        ? { customer_id: customerId, status }
+        : { customer_id: customerId };
+
+    const items = await prisma.customer_order.findMany({
+        where,
+        orderBy: { ordered_at: "desc" },
+        skip,
+        take,
+        select: {
+            order_id: true,
+            status: true,
+            ordered_at: true,
+            delivery_city: true,
+            payment: { select: { amount: true, method: true } },
+            _count: { select: { items: true } },
+        },
+    });
+    const total = await prisma.customer_order.count({ where });
+
+    return { items, total };
+}

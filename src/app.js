@@ -3,6 +3,8 @@ import { Prisma } from "@prisma/client";
 import productRoutes from "./routes/product.routes.js";
 import orderRoutes from "./routes/order.routes.js";
 import { AppError } from "./errors.js";
+import customerRoutes from "./routes/customer.routes.js";
+import analyticsRoutes from "./routes/analytics.routes.js";
 
 const app = express();
 app.use(express.json());
@@ -10,6 +12,8 @@ app.use(express.json());
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 app.use("/products", productRoutes);
 app.use("/orders", orderRoutes);
+app.use("/customers", customerRoutes);
+app.use("/analytics", analyticsRoutes);
 
 const prismaErrors = {
     P2000: [400, "Значення занадто довге для поля"],

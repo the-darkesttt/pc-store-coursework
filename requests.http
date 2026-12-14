@@ -120,3 +120,24 @@ GET http://localhost:3000/products?categoryId=7
 
 ### 17. Повторне видалення товару №17
 DELETE http://localhost:3000/products/17
+
+### 18. Замовлення клієнта №1
+GET http://localhost:3000/customers/1/orders
+
+### 19. Лише доставлені замовлення клієнта №1
+GET http://localhost:3000/customers/1/orders?status=delivered
+
+### 20. Невідомий статус
+GET http://localhost:3000/customers/1/orders?status=lost
+
+### 21. Аналітика: виручка за категоріями по місяцях
+GET http://localhost:3000/analytics/category-revenue
+
+### 22. Аналітика: лише групи з виручкою від 50 000
+GET http://localhost:3000/analytics/category-revenue?minRevenue=50000
+
+### 23. Аналітика: топ-3 товари в кожній категорії
+GET http://localhost:3000/analytics/top-products
+
+### 24. Аналітика: лише найкращий товар кожної категорії
+GET http://localhost:3000/analytics/top-products?limit=1
