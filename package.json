@@ -1,20 +1,21 @@
 {
   "name": "pc-store-coursework",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Курсова робота з баз даних: backend інтернет-магазину комп'ютерних комплектуючих (Express, Prisma, PostgreSQL)",
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
     "seed": "node --env-file-if-exists=.env prisma/seed.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "keywords": [],
-  "author": "",
+  "author": "Мосендз Белла",
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
     "vitest": "^5.1.2"
   },
   "dependencies": {
